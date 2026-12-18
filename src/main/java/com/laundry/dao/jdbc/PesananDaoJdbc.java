@@ -15,8 +15,8 @@ import java.util.Optional;
 public class PesananDaoJdbc implements PesananDao {
     @Override
     public Long tambah(Pesanan p) {
-        String sql = "INSERT INTO pesanan (kode_pesanan, id_pelanggan, id_pegawai, status_pesanan, total_harga) "
-                   + "VALUES (?, ?, ?, ?, ?) RETURNING id_pesanan";
+        String sql = "INSERT INTO pesanan (kode_pesanan, id_pelanggan, id_pegawai, status_pesanan) "
+                   + "VALUES (?, ?, ?, ?) RETURNING id_pesanan";
         try (Connection conn = KoneksiDatabase.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, p.getKodePesanan());
@@ -27,7 +27,6 @@ public class PesananDaoJdbc implements PesananDao {
                 ps.setNull(3, Types.BIGINT);
             }
             ps.setString(4, p.getStatusPesanan() != null ? p.getStatusPesanan() : "Menunggu");
-            ps.setBigDecimal(5, p.getTotalHarga());
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) return rs.getLong("id_pesanan");
             }
@@ -48,6 +47,21 @@ public class PesananDaoJdbc implements PesananDao {
             }
         } catch (SQLException e) {
             throw new RuntimeException("Gagal mencari pesanan: " + e.getMessage(), e);
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<Pesanan> cariByKode(String kodePesanan) {
+        String sql = "SELECT * FROM pesanan WHERE kode_pesanan = ?";
+        try (Connection conn = KoneksiDatabase.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, kodePesanan);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return Optional.of(mapRow(rs));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal mencari pesanan berdasarkan kode: " + e.getMessage(), e);
         }
         return Optional.empty();
     }
@@ -100,10 +114,7 @@ public class PesananDaoJdbc implements PesananDao {
         p.setIdPegawai(rs.wasNull() ? null : idPegawai);
         Timestamp tglMasuk = rs.getTimestamp("tanggal_masuk");
         p.setTanggalMasuk(tglMasuk != null ? tglMasuk.toLocalDateTime() : null);
-        Timestamp tglSelesai = rs.getTimestamp("tanggal_selesai");
-        p.setTanggalSelesai(tglSelesai != null ? tglSelesai.toLocalDateTime() : null);
         p.setStatusPesanan(rs.getString("status_pesanan"));
-        p.setTotalHarga(rs.getBigDecimal("total_harga"));
         return p;
     }
 }

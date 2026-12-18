@@ -4,7 +4,6 @@
  */
 package com.laundry.dao.jdbc;
 
-
 import com.laundry.config.KoneksiDatabase;
 import com.laundry.dao.DetailPesananDao;
 import com.laundry.model.DetailPesanan;
@@ -14,7 +13,7 @@ import java.util.List;
 
 public class DetailPesananDaoJdbc implements DetailPesananDao {
     @Override
-    public Long tambah(DetailPesanan d) {
+    public void tambah(DetailPesanan d) {
         String sql = "INSERT INTO detail_pesanan (id_pesanan, id_layanan, jumlah, harga_satuan, subtotal) "
                    + "VALUES (?, ?, ?, ?, ?) RETURNING id_detail";
         try (Connection conn = KoneksiDatabase.getConnection();
@@ -25,12 +24,13 @@ public class DetailPesananDaoJdbc implements DetailPesananDao {
             ps.setBigDecimal(4, d.getHargaSatuan());
             ps.setBigDecimal(5, d.getSubtotal());
             try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) return rs.getLong("id_detail");
+                if (rs.next()) {
+                    d.setIdDetail(rs.getLong("id_detail"));
+                }
             }
         } catch (SQLException e) {
             throw new RuntimeException("Gagal menambah detail pesanan: " + e.getMessage(), e);
         }
-        return null;
     }
 
     @Override
