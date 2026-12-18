@@ -4,10 +4,15 @@
  */
 package com.laundry.dao;
 
-/**
- *
- * @author ASUS
- */
+import com.laundry.model.Pesanan;
+import java.util.List;
+import java.util.Optional;
+
 public interface PesananDao {
-    
+    Long tambah(Pesanan pesanan);
+    Optional<Pesanan> cariById(Long idPesanan);
+    Optional<Pesanan> cariByKode(String kodePesanan);
+    List<Pesanan> tampilSemua();
+    boolean ubahStatus(Long idPesanan, String statusBaru);
+    boolean hapus(Long idPesanan);
 }
